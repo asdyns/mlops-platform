@@ -1,0 +1,276 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Platform and Scale Track</title>
+<style>
+:root{
+  --bg:#f5f4ef; --surface:#ffffff; --ink:#1c1e22; --muted:#5d626b; --line:#d9d7cf;
+  --done:#2c7a57; --active:#2b5fd9; --todo:#b8b4a8; --warn:#a86400; --chip:#ecebe4;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161a; --surface:#1c1f25; --ink:#e9e7e1; --muted:#9ba1aa; --line:#2e333c;
+    --done:#5cc096; --active:#8fb0ff; --todo:#4b505a; --warn:#e0a84a; --chip:#262a32; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161a; --surface:#1c1f25; --ink:#e9e7e1; --muted:#9ba1aa; --line:#2e333c;
+  --done:#5cc096; --active:#8fb0ff; --todo:#4b505a; --warn:#e0a84a; --chip:#262a32; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px} h2{font-size:20px;margin-bottom:10px} h3{font-size:15px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:72ch}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:18px}
+.muted{color:var(--muted)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 15px var(--font-display);padding:10px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--active)}
+.panel[hidden]{display:none!important}
+.panel{display:grid;gap:18px;margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi b{display:block;font:600 24px var(--font-display);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
+td code{font-size:12px}
+.wrapx{overflow-x:auto;min-width:0}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.done{color:var(--done);border-color:var(--done)}
+.chip.active{color:var(--active);border-color:var(--active)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.phase{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0;padding-top:0}
+.phase b{font-family:var(--font-display)}
+.phase .unblocks{color:var(--muted);font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.flow span{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{color:var(--muted);font-style:normal}
+ul{margin:6px 0 0;padding-left:18px}
+li{margin:3px 0}
+.stage{border-left:3px solid var(--line);padding:4px 0 4px 14px}
+.stage.s1{border-color:var(--done)} .stage.s2{border-color:var(--active)} .stage.s3{border-color:var(--warn)} .stage.s4{border-color:var(--todo)}
+a{color:var(--active)}
+button:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>MLOps platform: plan and scale track</h1>
+    <p class="muted">Two plans in one place. <b>Platform</b> is the active work (P0 to P4 plus the lifecycle services). <b>Scale track</b> is parked GPU and LLM work with entry criteria. Sources: <code>docs/platform-PRD.md</code> and <code>docs/scale-track.md</code>. Status as of 2026-12-05.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-plat" aria-controls="p-plat" aria-selected="true" data-tab="plat">Platform (active)</button>
+    <button class="tab" role="tab" id="t-scale" aria-controls="p-scale" aria-selected="false" tabindex="-1" data-tab="scale">Scale track (parked)</button>
+  </nav>
+
+  <!-- PLATFORM -->
+  <div class="panel" role="tabpanel" id="p-plat" aria-labelledby="t-plat">
+    <section class="card">
+      <h2>What the platform is</h2>
+      <p>A model-agnostic platform. ML apps ("tenants") plug in through a fixed contract. It runs on one laptop (kind) and moves to EKS by swapping overlays and infra. Tenant manifests stay the same.</p>
+      <p><b>Users are data scientists.</b> Two reference tenants exercise every path: recsys-lite (popularity, then ALS on MovieLens small) and house-price (tabular sklearn). Model quality is not a goal.</p>
+      <p class="muted">Non-goals: a pipeline orchestrator, tracing, in-cluster GPU, multi-node scheduling, a shared Python SDK. Tenants extend the platform through hooks and Kustomize components, not a platform library.</p>
+    </section>
+
+    <section class="kpis" aria-label="Progress">
+      <div class="card kpi"><span>Phase now</span><b>P0</b></div>
+      <div class="card kpi"><span>Issues closed</span><b>2 / 51</b></div>
+      <div class="card kpi"><span>PRs merged</span><b>7</b></div>
+      <div class="card kpi"><span>Est. platform total</span><b>25–36</b></div>
+    </section>
+
+    <section class="card">
+      <h2>Architecture</h2>
+      <div class="flow" aria-label="Request and data flow">
+        <span>Laptop</span><i>→</i><span>Traefik :80/443</span><i>→</i><span>Ingress → Service</span><i>→</i><span>Tenant pods</span>
+      </div>
+      <p class="muted" style="margin-top:10px">Behind the tenant pods: KServe (RawDeployment) serves the models, <code>mlops-logsink</code> records predictions, <code>mlops-promote</code> gates and deploys, <code>mlops-monitor</code> watches drift. MLflow tracks runs and the registry. Postgres and object storage hold state. Feast serves features from Redis (F1).</p>
+      <p class="muted">Local cluster details (kind node, registry on <code>localhost:5001</code>, containerd redirect) are in <code>docs/architecture.md</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Decisions</h2>
+      <div class="wrapx"><table>
+        <tr><th>Decision</th><th>Outcome</th><th>Date</th></tr>
+        <tr><td>Cluster</td><td>kind, single node, <code>extraPortMappings</code> 80/443</td><td>2026-11-17</td></tr>
+        <tr><td>Ingress</td><td>Ingress + Traefik (Helm). Gateway API revisited with Istio or scale track</td><td>2026-11-17</td></tr>
+        <tr><td>Jupyter</td><td>Kept in the local overlay (~0.5–1 GB)</td><td>2026-11-17</td></tr>
+        <tr><td>Serving</td><td>KServe RawDeployment, no Knative. Canary and scale-to-zero deferred</td><td>2026-11-16</td></tr>
+        <tr><td>Feature store</td><td>Feast: Redis online, SQL registry in tenant DB, parquet on MinIO offline</td><td>2026-11-16</td></tr>
+        <tr><td>Object storage</td><td>MinIO is no longer published for free. Replacing with Garage v2.5.0 (config written, not deployed)</td><td>2026-12</td></tr>
+        <tr><td>Kueue</td><td><b>Open.</b> PRD: optional P4. AI compute notes: core layer</td><td>open</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Tenant contract</h2>
+      <p class="muted">Changing the contract is a breaking change. It is documented in <code>docs/contract.md</code>.</p>
+      <div class="wrapx"><table>
+        <tr><th>Need</th><th>Provided as</th><th>EKS equivalent</th></tr>
+        <tr><td>Tracking</td><td>Secret <code>mlflow</code>, <code>MLFLOW_TRACKING_URI</code>; artifacts proxied</td><td>MLflow with RDS</td></tr>
+        <tr><td>Object storage</td><td>Secret <code>s3</code>, tenant bucket only</td><td>S3 + IRSA</td></tr>
+        <tr><td>Database</td><td>Secret <code>postgres</code>, own DB and role</td><td>RDS</td></tr>
+        <tr><td>Serving</td><td><code>InferenceService</code> from <code>components/model-service</code>; <code>storageUri</code> managed by promote</td><td>Same</td></tr>
+        <tr><td>Model hooks</td><td>pyfunc; checks in <code>load_context()</code>; <code>input_example</code>; tags <code>git_sha</code>, <code>dataset_hash</code>, <code>config</code></td><td>Same</td></tr>
+        <tr><td>Prediction logs</td><td>KServe payload logger to <code>mlops-logsink</code>, tables <code>predictions</code> and <code>feedback</code></td><td>RDS</td></tr>
+        <tr><td>Promotion</td><td><code>promotion.yaml</code> run by the <code>mlops-promote</code> Job</td><td>Same</td></tr>
+        <tr><td>Network</td><td>Default-deny NetworkPolicy from <code>make tenant</code></td><td>VPC CNI policies</td></tr>
+        <tr><td>Deploy</td><td>ArgoCD Application in a per-tenant AppProject; tenants deploy by merge</td><td>Same</td></tr>
+        <tr><td>Limits</td><td>ResourceQuota 4 CPU / 4 Gi; a separate training quota for in-cluster training</td><td>Same</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Lifecycle services (§6a)</h2>
+      <p><b>Promotion is the key trick.</b> KServe does not understand MLflow aliases or the <code>mlflow-artifacts:</code> scheme. So <code>mlops-promote</code> resolves the alias, copies that version to <code>s3://&lt;tenant&gt;-models/&lt;model&gt;/&lt;version&gt;/</code>, patches <code>storageUri</code> and <code>mlops.io/model-version</code>, then waits for Ready. Deploys are declarative, and nothing polls.</p>
+      <p class="muted">Components: <code>mlops-mlflow</code> ClusterServingRuntime (MLServer), <code>components/model-service</code>, <code>mlops-logsink</code>, <code>mlops-promote</code>, <code>mlops-monitor</code>, <code>components/batch-inference</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Phases</h2>
+      <div class="phase"><span class="chip done">P0 · in progress</span><div><b>Core</b>: resolve §5, merge feat/terraform-eks, kind + registry + Traefik, MLflow 3.x, Postgres generalised, MinIO pinned (now Garage), <code>make tenant</code> with NetworkPolicies, contract docs.<div class="unblocks">Done: #4, #5, #57, #58, #59. Open: #6–#11. Unblocks recsys steps 1–2.</div></div></div>
+      <div class="phase"><span class="chip">L1 · not started</span><div><b>Serving</b>: cert-manager + KServe RawDeployment, <code>mlops-mlflow</code> runtime, <code>model-service</code>, <code>mlops-logsink</code>.<div class="unblocks">#14–#17. Unblocks recsys step 3 (deploy).</div></div></div>
+      <div class="phase"><span class="chip">L2 · not started</span><div><b>Promotion</b>: <code>mlops-promote</code> (copy, patch, Ready, auto-revert), <code>promotion.yaml</code>, rollback.<div class="unblocks">#19, #20. Unblocks recsys steps 3, 4, 9.</div></div></div>
+      <div class="phase"><span class="chip">P1 · not started</span><div><b>Observability and ops</b>: kube-prometheus-stack, Loki, Alloy, alerting, backups and a restore drill.<div class="unblocks">#25–#28. Unblocks recsys step 5.</div></div></div>
+      <div class="phase"><span class="chip">L3 · not started</span><div><b>Monitoring</b>: <code>mlops-monitor</code>, model-monitor component, Model overview dashboard.<div class="unblocks">#29, #30.</div></div></div>
+      <div class="phase"><span class="chip">P2 · not started</span><div><b>Identity</b>: Keycloak, realm, per-tenant clients (JWT on recsys-api).<div class="unblocks">#44, #45.</div></div></div>
+      <div class="phase"><span class="chip">P3 · not started</span><div><b>CI and policy</b>: kubeconform, Kyverno CLI, Trivy, ArgoCD app-of-apps, Kyverno Audit then Enforce.<div class="unblocks">#33–#35.</div></div></div>
+      <div class="phase"><span class="chip">F1 · not started</span><div><b>Feature store</b>: Redis, Feast registry in <code>make tenant</code>, <code>feast</code> Secret, materialise component.<div class="unblocks">#39, #40. Unblocks recsys step 6.</div></div></div>
+      <div class="phase"><span class="chip warn">EKS · partly done</span><div><b>EKS track</b>: Terraform cluster merged (#2) and the EKS StorageClass overlay (#1). Still open: EBS CSI + IRSA, then <code>terraform-aws-modules/eks</code>, LB controller, IRSA for S3, ESO.<div class="unblocks">#48, #49.</div></div></div>
+      <div class="phase"><span class="chip">H1 · not started</span><div><b>House-price tenant</b>: port the model as a second tenant using only <code>make tenant</code> and L1–L2, with no platform changes.<div class="unblocks">#24. Proves the platform is generic.</div></div></div>
+      <div class="phase"><span class="chip">T1 · not started</span><div><b>Acceptance tests</b>: <code>make platform-test</code> with bad-model fixtures. Gates must reject, not just accept.<div class="unblocks">#23, #32.</div></div></div>
+      <div class="phase"><span class="chip">G1 · not started</span><div><b>Golden path</b>: tenant template (copier), <code>docs/golden-path.md</code>, hello-model acceptance in one session.<div class="unblocks">#36–#38.</div></div></div>
+      <div class="phase"><span class="chip">L4 · not started</span><div><b>Batch inference</b>: <code>components/batch-inference</code>, nightly top-K vs. online.<div class="unblocks">#42, #43.</div></div></div>
+      <div class="phase"><span class="chip">P4 · optional</span><div><b>Queueing and Ray</b>: Kueue ClusterQueue and LocalQueue per tenant, KubeRay on demand.<div class="unblocks">#46. Step 9 retraining goes through Kueue.</div></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Critical path and estimates</h2>
+      <p>Critical path: P0 → recsys steps 0–2 → L1 + L2 → recsys step 3 (deploy and gated promotion) → H1 + T1 (gates reject bad models). About <b>8–10 sessions</b> to a multi-tenant, gated platform. Session = ~3 h.</p>
+      <div class="wrapx"><table>
+        <tr><th>Phase</th><th>Estimate</th><th>Stop at (1.5×)</th></tr>
+        <tr><td>P0 core</td><td>3–5</td><td>7</td></tr>
+        <tr><td>L1 serving</td><td>3–4</td><td>6</td></tr>
+        <tr><td>L2 promotion</td><td>2–3</td><td>4</td></tr>
+        <tr><td>P1 observability</td><td>3–4</td><td>6</td></tr>
+        <tr><td>P3 CI and policy</td><td>3–5</td><td>7</td></tr>
+        <tr><td>G1 golden path</td><td>2–3</td><td>4</td></tr>
+        <tr><td><b>Platform total</b></td><td><b>25–36</b></td><td></td></tr>
+      </table></div>
+      <p class="muted" style="margin-top:10px">Time-box rule: at 1.5× the upper estimate, cut scope to the minimum that unblocks the next recsys step, and log the rest under Deferred.</p>
+    </section>
+
+    <section class="card">
+      <h2>Deferred (each has a trigger)</h2>
+      <ul>
+        <li><b>LLMOps</b>: starts with the childcare LLM tenant. MLflow prompt registry, GenAI eval, token-cost metrics. External API first.</li>
+        <li><b>Lineage</b>: when more datasets feed one model or an audit needs it. OpenLineage to Marquez only if needed.</li>
+        <li><b>Istio ambient</b>: when canary/A-B, or mTLS for childcare data on EKS, is needed. Also retires Traefik via Gateway API.</li>
+        <li><b>Cost attribution</b>: EKS running continuously, or a second paying workload. OpenCost by namespace.</li>
+        <li>Local TLS, tracing, Argo Workflows, multi-node kind.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- SCALE TRACK -->
+  <div class="panel" role="tabpanel" id="p-scale" aria-labelledby="t-scale" hidden>
+    <section class="card">
+      <h2>Status: parked</h2>
+      <p>The scale track is GPU training and LLM serving. It is <b>not active</b>. It is not in P0–P4 and must not be pulled in early. Its first LLM version is probably one vLLM endpoint, or an external API.</p>
+      <p class="muted">Why gated: the laptop has no GPU and 30 GB RAM. About 80% of this stack cannot run or teach locally. On EKS, GPU instances cost real money per hour.</p>
+    </section>
+
+    <section class="card">
+      <h2>Entry criteria (all three)</h2>
+      <ol>
+        <li>recsys-lite has reached step 3, and <code>make platform-test</code> passes.</li>
+        <li>EKS runs the platform: Terraform cluster, <code>overlays/eks</code>, IRSA, LB controller.</li>
+        <li>A concrete GPU workload exists. Likely the childcare LLM, first as one vLLM endpoint or an external API. Each layer must be justified by that workload's load.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Stages</h2>
+      <div class="stage s1"><b>S1 · GPU substrate</b><p class="muted">Karpenter GPU pool (Spot for non-serving work), GPU Operator, nvidia-smi smoke test, one small PyTorch run through Kueue, DCGM to Prometheus.</p></div>
+      <div class="stage s2" style="margin-top:10px"><b>S2 · Training</b><p class="muted">RayJob or PyTorchJob with FSDP on 2 GPUs. Checkpoints to S3. Resumes after a forced node kill.</p></div>
+      <div class="stage s3" style="margin-top:10px"><b>S3 · LLM serving</b><p class="muted">vLLM behind Envoy Gateway and the Inference Extension, registered through MLflow, onboarded with <code>make tenant</code>. Track TTFT, TPOT, KV-cache use, and cost per 1M tokens.</p></div>
+      <div class="stage s4" style="margin-top:10px"><b>S4 · Advanced</b><p class="muted">Disaggregated prefill and decode, NVIDIA Dynamo, EFA. Only if S3 load data demands it.</p></div>
+      <p class="muted" style="margin-top:12px">Each stage is verified and torn down before the next starts.</p>
+    </section>
+
+    <section class="card">
+      <h2>Blueprint layers</h2>
+      <div class="wrapx"><table>
+        <tr><th>Layer</th><th>Components</th><th>Runs on</th><th>When</th></tr>
+        <tr><td>Hardware</td><td>NVIDIA GPU Operator, MIG or time-slicing, EFA plugin, NCCL tuning</td><td>EKS GPU node group (Karpenter)</td><td>S1</td></tr>
+        <tr><td>Storage</td><td>FSx for Lustre for hot data and checkpoints; S3 is the source of truth</td><td>EKS</td><td>Only if S3 is a measured bottleneck</td></tr>
+        <tr><td>Queueing</td><td>Kueue: ClusterQueue and LocalQueue per tenant, priorities, preemption</td><td>kind (CPU quotas) then EKS</td><td>P4, before this track</td></tr>
+        <tr><td>Autoscaling</td><td>Karpenter GPU and Spot pools, consolidation, interruption handling</td><td>EKS</td><td>S1</td></tr>
+        <tr><td>Distributed exec</td><td>KubeRay (RayJob, RayCluster, RayService); Kubeflow Trainer for multi-GPU</td><td>Local CPU for Tune, then EKS</td><td>P4, S2</td></tr>
+        <tr><td>Parallelism</td><td>FSDP first. DeepSpeed or Megatron only if FSDP cannot fit</td><td>EKS multi-GPU</td><td>S2+</td></tr>
+        <tr><td>Fault tolerance</td><td>PyTorch DCP async checkpoints to S3, Node Problem Detector</td><td>EKS</td><td>With S2</td></tr>
+        <tr><td>Edge and routing</td><td>Envoy Gateway; Gateway API Inference Extension for KV-cache-aware routing</td><td>EKS</td><td>S3 (triggers the Traefik revisit)</td></tr>
+        <tr><td>Serving engines</td><td>vLLM (default); Ray Serve for pipelines; Dynamo only at multi-node scale</td><td>EKS GPU</td><td>S3, S4</td></tr>
+      </table></div>
+      <p class="muted" style="margin-top:10px">Skip DJL containers (SageMaker-specific).</p>
+    </section>
+
+    <section class="card">
+      <h2>Coverage gaps (from the AI compute notes)</h2>
+      <div class="wrapx"><table>
+        <tr><th>Gap</th><th>Where it lands</th></tr>
+        <tr><td>Gang scheduling (Kueue with Scheduler Plugins or Volcano)</td><td>Decide before S2</td></tr>
+        <tr><td>Golden images with pinned CUDA, NCCL, PyTorch, FlashAttention</td><td>Built in CI with Trivy (#33)</td></tr>
+        <tr><td>Python SDK (<code>client.train(...)</code>) so users never write manifests</td><td>Inside G1 golden path (#36, #37)</td></tr>
+        <tr><td><code>/dev/shm</code> emptyDir for DataLoader workers</td><td>S2 training template</td></tr>
+        <tr><td>Stream from S3 (StatefulDataLoader, MosaicML Streaming)</td><td>When a dataset is too large to copy</td></tr>
+        <tr><td>Auto-cordon on XID or ECC errors; SIGTERM handling for Spot</td><td>After DCGM and NPD alerts (#27); S2 template</td></tr>
+        <tr><td>Heterogeneous pools (L4 for inference, H100 for training)</td><td>S1, named explicitly</td></tr>
+        <tr><td>Trade-offs: standardization vs. flexibility; Spot savings vs. checkpoint cost</td><td>Record before S1</td></tr>
+      </table></div>
+      <p class="muted" style="margin-top:10px">Open placement question: Kueue is optional P4 in the platform plan, but a core layer in these notes. Decide before S1.</p>
+    </section>
+
+    <section class="card">
+      <h2>Explicitly not now</h2>
+      <ul>
+        <li>The bottom-up build from GPU infrastructure. It stalls at layer 1 on this hardware.</li>
+        <li>DJL containers, Megatron and 3D parallelism. No workload needs them yet.</li>
+        <li>NVIDIA Dynamo. Only at multi-node scale, which no workload has reached.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function show(name){
+  tabs.forEach(t => {
+    const on = t.dataset.tab === name;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  try { history.replaceState(null, '', '#' + name); } catch(e) {}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(t.dataset.tab));
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus(); show(next.dataset.tab);
+    }
+  });
+});
+const start = location.hash.replace('#', '');
+show(start === 'scale' ? 'scale' : 'plat');
+</script>
