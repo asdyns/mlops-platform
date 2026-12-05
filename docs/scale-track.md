@@ -59,3 +59,42 @@ ordering applies *within* this track, not to the platform as a whole.
   stalls at layer 1.
 - DJL containers, Megatron/3D parallelism, and Dynamo: no workload justifies them
   yet.
+
+## Coverage check against the AI compute reference notes (2026-12-05)
+Reference notes: layered GPU platform on Kubernetes with Kueue queuing, Kubeflow
+Trainer or Ray, a Python-first SDK, and fault tolerance. Status of each point:
+
+| Note point | Status | Where / gap |
+|---|---|---|
+| CPU vs GPU node pools, Karpenter, fast GPU spin-down | Covered | S1 (Karpenter GPU pool, consolidation). Gap: separate L4 (inference, small tuning) and H100/H200 (training) pools are not named |
+| NVIDIA GPU Operator, DCGM | Covered | S1 |
+| Network Operator / EFA for multi-node NCCL | Partial | EFA only in S4. Needed as soon as S2 goes multi-node |
+| MIG and time-slicing for shared dev GPUs | Covered | S1 table |
+| Kueue ClusterQueues, LocalQueues, borrowing, preemption | Covered, **placement conflict** | Here Kueue is S2 prerequisite with local CPU quotas; PRD §5/§8 make it optional P4. Decide whether it moves into the platform core |
+| Gang scheduling (Kueue + Scheduler Plugins or Volcano) | **Gap** | Not mentioned. Needed before any multi-node job |
+| Kubeflow Trainer (TrainJob/PyTorchJob), RANK/WORLD_SIZE | Covered | Blueprint layer 3 |
+| KubeRay for RL, Ray Data, HPO | Covered | Layer 3, P4 |
+| FSx for Lustre for hot data and checkpoints | Covered | Layer 1 storage |
+| Stream from S3 (StatefulDataLoader, MosaicML Streaming) | **Gap** | Not mentioned. IRSA for S3 is in #49 |
+| /dev/shm memory-backed emptyDir for DataLoader workers | **Gap** | Add to the training template in S2 |
+| Node Problem Detector, XID and ECC health | Partial | NPD in S2. Auto-cordon and drain on XID is not specified |
+| Spot with SIGTERM handling and async checkpoints | Partial | Checkpoint resume in S2. SIGTERM handling is not specified |
+| Python SDK (`client.train(...)`) and notebooks | **Gap** | Not covered. Ties to the G1 golden-path template (#36, #37) |
+| Curated golden images (pinned CUDA, NCCL, PyTorch, FlashAttention) | **Gap** | Not covered. Distinct from the tenant repo template |
+| Standardization vs flexibility; Spot savings vs checkpoint cost | **Gap** | Trade-offs not recorded yet |
+
+### Proposed additions (not scheduled)
+- **Gang scheduling:** pick Kueue with Scheduler Plugins or Volcano. Decide before S2.
+- **Training template (S2):** `/dev/shm` emptyDir, SIGTERM handler, async checkpoint to S3,
+  and a Spot toleration. Bundle it into the G1 golden path.
+- **Python SDK:** a thin wrapper over TrainJob, following the Kubeflow Training SDK
+  shape. Build it inside the golden-path work, not in P0–P3.
+- **Golden images:** one pinned base image per CUDA and PyTorch pair, built in CI with
+  Trivy (#33). Include FlashAttention only when a workload needs it.
+- **Health remediation:** a small controller that cordons and drains on repeated XID or
+  ECC events. Do this only after DCGM and NPD alerts exist (#27, S1).
+- **Streaming data:** pick one of StatefulDataLoader or MosaicML Streaming when a dataset
+  is too large to copy. Until then, FSx stays the default.
+
+None of these changes the entry criteria above. They are design notes for when S1–S3
+start. The PRD still keeps all of this out of P0–P3.
