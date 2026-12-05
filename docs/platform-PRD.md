@@ -547,4 +547,6 @@ decision; see Istio below.
 
 **Scale track** (GPU operator, Karpenter GPU pools, distributed training, vLLM/LLM
 routing, disaggregated serving): parked in `scale-track.md`, with entry criteria.
-Don't pull any of it into P0–P4.
+`scale-track.md` also logs gaps against the AI compute notes (gang scheduling, golden
+images, Python SDK, `/dev/shm`, streaming data) and one open placement question: Kueue
+is optional P4 here but a core layer in those notes. Don't pull any of it into P0–P4.
